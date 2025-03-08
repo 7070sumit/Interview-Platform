@@ -1,9 +1,9 @@
 import { Router } from 'express'
 import express from "express";
 import multer from "multer";
-import { upload } from '../middleware/multer.middlewares.js';
+import { upload } from '../middlewares/multer.middlewares.js';
 
-import { authenticateClient } from '../middleware/verifyJWT.client.js';
+import { authenticateClient } from '../middlewares/verifyJWT.client.js';
 
 import { signInClient } from '../controllers/Client/auth.controller.js';
 import { addJob,addCandidate } from '../controllers/Client/features.js';
