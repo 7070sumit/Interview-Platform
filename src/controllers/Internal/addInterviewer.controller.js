@@ -7,8 +7,6 @@ import { uploadOnCloudinary } from "../../utils/cloudinary.js"
 
 const addInterviewer=asyncHandler(async(req,res)=>{
     try {
-        console.log(req.body);
-        
         const {firstName,lastName,email,phone,password,confirmPassword,currentCompany,linkedInUrl,jobTitle,experienceInYears,technicalSkills,currentDesignation,interviewExperience,strength}=req.body
 
         if(!firstName||!email||!phone||!password||!confirmPassword||!linkedInUrl||!jobTitle||!currentCompany||!experienceInYears||!technicalSkills){

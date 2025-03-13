@@ -9,13 +9,14 @@ import { addClient } from '../controllers/Internal/addClient.controller.js';
 import { addInterviewer } from '../controllers/Internal/addInterviewer.controller.js';
 import { signInInternal } from '../controllers/Internal/auth.controller.js';
 import { registerInternalUser } from "../controllers/Internal/auth.controller.js"
-import { getAllClients } from '../controllers/Internal/features.internals.js';
+import { getAllClients,getAllInterviewers } from '../controllers/Internal/features.internals.js';
 
 
 const router = express.Router()
 
 
 router.route('/getAllClients').get(authenticateInternal, getAllClients)
+router.route('/getAllInterviewers').get(authenticateInternal,getAllInterviewers)
 router.route('/signUp').post(registerInternalUser)
 router.route('/signIn').post(signInInternal)
 router.route('/add-client').post(
