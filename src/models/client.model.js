@@ -33,6 +33,10 @@ export const createClientModel=(sequelize)=>{
                     isEmail:true,
                 }
             },
+            gstin:{
+                type:DataTypes.STRING,
+                allowNull:true
+            },
             pocName:{
                 type:DataTypes.STRING,
                 allowNull:false,
@@ -44,7 +48,6 @@ export const createClientModel=(sequelize)=>{
             pocEmail:{
                 type:DataTypes.STRING,
                 allowNull:false,
-                unique:true,
                 validate:{
                     isEmail:true,
                 }

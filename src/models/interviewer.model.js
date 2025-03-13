@@ -57,6 +57,7 @@ export const createInterviewerModel = (sequelize) => {
         type: DataTypes.STRING(150),
         allowNull: false,
       },
+
       currentCompanyLogo: {
         type: DataTypes.STRING(500),
         allowNull: true,
@@ -64,6 +65,18 @@ export const createInterviewerModel = (sequelize) => {
       experienceInYears: {
         type: DataTypes.INTEGER,
         allowNull: false,
+      },
+      currentDesignation:{
+        type:DataTypes.STRING,
+        allowNull:true
+      },
+      interviewExperience:{
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
+      strength:{
+        type:DataTypes.STRING,
+        allowNull:true,
       },
       technicalSkills: {
         type: DataTypes.ARRAY(DataTypes.TEXT),

@@ -45,7 +45,7 @@ export const createJobModel = (sequelize) => {
           type: DataTypes.UUID,
           allowNull: false,
           references: {
-              model: "Client",
+              model: "Clients",
               key: "clientId",
           },
           onDelete: "CASCADE",
@@ -54,7 +54,7 @@ export const createJobModel = (sequelize) => {
           type: DataTypes.UUID,
           allowNull: true,
           references: {
-              model: "Candidate",
+              model: "Candidates",
               key: "candidateId",
           },
           onDelete: "SET NULL",

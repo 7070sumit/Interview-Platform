@@ -50,11 +50,11 @@ export const createCandidateModel = (sequelize) => {
         type: DataTypes.UUID,
         allowNull: false,
         references: {
-          model: "Client",
+          model: "Clients",
           key: "clientId",
         },
         onDelete: "CASCADE",
-      },
+       },
     },
     {
       timestamps: true,

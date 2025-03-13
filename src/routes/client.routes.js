@@ -5,13 +5,16 @@ import { upload } from '../middlewares/multer.middlewares.js';
 
 import { authenticateClient } from '../middlewares/verifyJWT.client.js';
 
+
 import { signInClient } from '../controllers/Client/auth.controller.js';
 import { addJob,addCandidate } from '../controllers/Client/features.js';
 
+
+
 const router=express.Router()
 
-router.route('/signIn').post(signInClient)
 
+router.route('/signIn').post(signInClient)
 
 //features
 router.route('/add-job').post(authenticateClient,addJob)

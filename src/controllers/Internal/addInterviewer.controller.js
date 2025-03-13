@@ -2,11 +2,14 @@ import {Interviewer} from "../../db/index.js"
 import { asyncHandler } from '../../utils/asyncHandler.js'
 import { ApiError } from '../../utils/ApiError.js'
 import { ApiResponse } from '../../utils/ApiResponse.js'
+import { uploadOnCloudinary } from "../../utils/cloudinary.js"
 
 
 const addInterviewer=asyncHandler(async(req,res)=>{
     try {
-        const {firstName,lastName,email,phone,password,confirmPassword,linkedInUrl,jobTitle,currentCompany,currentCompanyLogo,experienceInYears,technicalSkills,profilePhoto}=req.body
+        console.log(req.body);
+        
+        const {firstName,lastName,email,phone,password,confirmPassword,currentCompany,linkedInUrl,jobTitle,experienceInYears,technicalSkills,currentDesignation,interviewExperience,strength}=req.body
 
         if(!firstName||!email||!phone||!password||!confirmPassword||!linkedInUrl||!jobTitle||!currentCompany||!experienceInYears||!technicalSkills){
             throw new ApiError(400,"Please enter all the required fields")
@@ -22,6 +25,15 @@ const addInterviewer=asyncHandler(async(req,res)=>{
             throw new ApiError(400,"A interviewer with the following email is already registered.")
         }
 
+        const profilePhotoLocalPath=req.files?.profilePhoto?.[0]?.path
+
+        const profilePhoto=await uploadOnCloudinary(profilePhotoLocalPath)
+
+        if(!profilePhoto){
+            throw new ApiError(400,"Error occurred while uploading profile photo on cloudinary.")
+        }
+
+
         const newInterviewer=await Interviewer.create({
             firstName,
             lastName,
@@ -32,10 +44,12 @@ const addInterviewer=asyncHandler(async(req,res)=>{
             linkedInUrl,
             jobTitle,
             currentCompany,
-            currentCompanyLogo,
             experienceInYears,
             technicalSkills:skills,
-            profilePhoto
+            profilePhoto:profilePhoto?.url||"",
+            interviewExperience,
+            currentDesignation,
+            strength,
         })
         return res.status(201).json(
             new ApiResponse(200,newInterviewer,"Interviewer registered successfully.")
