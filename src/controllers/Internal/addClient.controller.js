@@ -8,6 +8,7 @@ import { ApiResponse } from '../../utils/ApiResponse.js'
 const addClient=asyncHandler(async(req,res,next)=>{
     try {
        
+        console.log(req.body);
         
         const {companyName,email,password, confirmPassword, pocName, pocContactNumber,pocEmail, industry, interviewAmount,address, companyWebsite,companyLogo}=req.body
         

@@ -5,6 +5,7 @@ import { createInterviewerModel } from "../models/interviewer.model.js";
 import { createInterviewModel } from "../models/interview.model.js";
 import { createJobModel } from "../models/job.model.js";
 import { createPaymentHistoryModel } from "../models/paymentHistory.model.js";
+import { createInternalModel } from "../models/internalUsers.model.js";
 
 const sequelize = new Sequelize(
     process.env.DATABASE_NAME,
@@ -25,7 +26,7 @@ const sequelize = new Sequelize(
 );
 const Client = createClientModel(sequelize);
 const Candidate = createCandidateModel(sequelize);
-
+const Internal=createInternalModel(sequelize)
 const Interviewer = createInterviewerModel(sequelize);
 const Interview = createInterviewModel(sequelize);
 const Job = createJobModel(sequelize);
@@ -40,7 +41,7 @@ const connectDB = async () => {
        
         await Job.sync();
         await Interviewer.sync();
-       
+       await Internal.sync()
         await Interview.sync();
         await PaymentHistory.sync();
         await sequelize.sync();
@@ -50,4 +51,4 @@ const connectDB = async () => {
     }
 };
 
-export { sequelize, connectDB, Candidate, Client, Interviewer, Interview, Job, PaymentHistory };
+export { sequelize, connectDB, Candidate, Client, Interviewer, Interview, Job, PaymentHistory,Internal };
