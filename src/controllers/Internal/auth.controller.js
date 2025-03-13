@@ -2,6 +2,7 @@ import {Internal} from "../../db/index.js"
 import { asyncHandler } from '../../utils/asyncHandler.js'
 import { ApiError } from '../../utils/ApiError.js'
 import { ApiResponse } from '../../utils/ApiResponse.js'
+import { buildErrorMessage } from "vite"
 
 
 const registerInternalUser=asyncHandler(async(req,res)=>{
@@ -17,13 +18,26 @@ const registerInternalUser=asyncHandler(async(req,res)=>{
         if(existingUser){
             throw new ApiError(400,"A user with the following email is already registered.")
         }
-        const newUser=await Internal.create({
+        await Internal.create({
             email,
             contactNumber,
-            password
-
+            password,
         })
+        const newUser = await Internal.findOne({
+            where: { email },
+            attributes: ['email', 'contactNumber']
+        });
+        
+        
+        return res.status(201).json(new ApiResponse(200,newUser,"Internal User registered successfully."))
     } catch (error) {
+        console.log(error);
+        console.error("Error registering internal user");
+        if(error instanceof ApiError){
+            return res.status(error.statusCode).json({errorMessage:error.message})
+        }
+        return res.status(500).json({errorMessage:"Internal Server Error"})
+        
         
     }
 })
@@ -36,19 +50,20 @@ const signInInternal=asyncHandler(async(req,res)=>{
     }
 
     const requestedInternal=await Internal.findOne({where:{email}})
-
+    
+    
     if(!requestedInternal){
         throw new ApiError(400,"User not registered.")
     }
 
     const isPasswordCorrect=await requestedInternal.validatePassword(password)
-
+    
     if(!isPasswordCorrect){
         throw new ApiError(400,"Invalid login credentials.")
     }
-    const {accessToken,refreshToken}=await generateAccessAndRefreshTokens(requestedInternal.internalId)
+    const {accessToken,refreshToken}=await generateAccessAndRefreshTokens(requestedInternal.internalUserId)
     const loggedInInternal=await Internal.findOne({
-        where:{internalId:requestedInternal.internalId},
+        where:{internalUserId:requestedInternal.internalUserId},
         attributes:{exclude:["password",refreshToken]}
     })
     const options={
@@ -74,9 +89,10 @@ const signInInternal=asyncHandler(async(req,res)=>{
     )
 })
 
-const generateAccessAndRefreshTokens=async(internalId)=>{
+const generateAccessAndRefreshTokens=async(internalUserId)=>{
+    
     try {
-        const requestedInternal=await Internal.findByPk(internalId)
+        const requestedInternal=await Internal.findByPk(internalUserId)
         if(!requestedInternal){
             throw new ApiError(400,"Internal User not found while generating access token and refresh token.")
         }
@@ -94,4 +110,4 @@ const generateAccessAndRefreshTokens=async(internalId)=>{
     }
 }
 
-export {signInInternal}
+export {signInInternal,registerInternalUser}

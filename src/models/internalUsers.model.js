@@ -45,7 +45,7 @@ export const createInternalModel = (sequelize) => {
             timestamps: true,
             hooks: {
                 beforeCreate: async (InternalUser) => {
-                    InternalUser.password = await InternalUser.hash(InternalUser.password, 10);
+                    InternalUser.password = await bcrypt.hash(InternalUser.password, 10);
                 },
                 beforeUpdate: async (InternalUser) => {
                     if (InternalUser.changed("password")) {

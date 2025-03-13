@@ -19,14 +19,14 @@ const sequelize = new Sequelize(
         dialectOptions: {
             ssl: {
                 require: true,
-                rejectUnauthorized: false,  
+                rejectUnauthorized: false,
             },
         },
     }
 );
 const Client = createClientModel(sequelize);
 const Candidate = createCandidateModel(sequelize);
-const Internal=createInternalModel(sequelize)
+const Internal = createInternalModel(sequelize)
 const Interviewer = createInterviewerModel(sequelize);
 const Interview = createInterviewModel(sequelize);
 const Job = createJobModel(sequelize);
@@ -38,10 +38,10 @@ const connectDB = async () => {
         console.log("Database connected successfully.");
         await Client.sync();
         await Candidate.sync();
-       
+
         await Job.sync();
         await Interviewer.sync();
-       await Internal.sync()
+        await Internal.sync()
         await Interview.sync();
         await PaymentHistory.sync();
         await sequelize.sync();
@@ -51,4 +51,4 @@ const connectDB = async () => {
     }
 };
 
-export { sequelize, connectDB, Candidate, Client, Interviewer, Interview, Job, PaymentHistory,Internal };
+export { sequelize, connectDB, Candidate, Client, Interviewer, Interview, Job, PaymentHistory, Internal };
