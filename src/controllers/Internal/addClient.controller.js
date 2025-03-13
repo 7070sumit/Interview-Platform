@@ -7,10 +7,11 @@ import { ApiResponse } from '../../utils/ApiResponse.js'
 
 const addClient=asyncHandler(async(req,res,next)=>{
     try {
+       
         
-        const {companyName,email,password, confirmPassword, pocName, pocContactNumber, industry, interviewAmount, companyWebsite,companyLogo}=req.body
+        const {companyName,email,password, confirmPassword, pocName, pocContactNumber,pocEmail, industry, interviewAmount,address, companyWebsite,companyLogo}=req.body
         
-        if(!companyName||!email||!pocName||!pocContactNumber||!interviewAmount||!password||!confirmPassword){
+        if(!companyName||!email||!pocName||!pocContactNumber||!interviewAmount||!address||!pocEmail ||!password||!confirmPassword){
             throw new ApiError(400,"Please enter all the required fields.")
         }
         if (password!==confirmPassword){
@@ -34,6 +35,8 @@ const addClient=asyncHandler(async(req,res,next)=>{
             industry,
             interviewAmount,
             companyWebsite,
+            address,
+            pocEmail,
             companyLogo,
         })
 

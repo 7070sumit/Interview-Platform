@@ -41,6 +41,14 @@ export const createClientModel=(sequelize)=>{
                 type:DataTypes.STRING,
                 allowNull:false,
             },
+            pocEmail:{
+                type:DataTypes.STRING,
+                allowNull:false,
+                unique:true,
+                validate:{
+                    isEmail:true,
+                }
+            },
             password:{
                 type:DataTypes.STRING,
                 allowNull:false,
@@ -58,6 +66,9 @@ export const createClientModel=(sequelize)=>{
             isActive:{
                 type:DataTypes.BOOLEAN,
                 defaultValue:true,
+            },
+            address:{
+                type:DataTypes.STRING
             },
             accessToken: {
                 type: DataTypes.TEXT,

@@ -35,8 +35,9 @@ const connectDB = async () => {
     try {
         await sequelize.authenticate();
         console.log("Database connected successfully.");
-        await Candidate.sync();
         await Client.sync();
+        await Candidate.sync();
+       
         await Job.sync();
         await Interviewer.sync();
        
