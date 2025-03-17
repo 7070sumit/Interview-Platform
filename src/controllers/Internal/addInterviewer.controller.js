@@ -25,11 +25,14 @@ const addInterviewer=asyncHandler(async(req,res)=>{
 
         const profilePhotoLocalPath=req.files?.profilePhoto?.[0]?.path
 
-        const profilePhoto=await uploadOnCloudinary(profilePhotoLocalPath)
-
-        if(!profilePhoto){
-            throw new ApiError(400,"Error occurred while uploading profile photo on cloudinary.")
+        if(profilePhotoLocalPath){
+            const profilePhoto=await uploadOnCloudinary(profilePhotoLocalPath)
+            if(!profilePhoto){
+                throw new ApiError(400,"Error occurred while uploading profile photo on cloudinary.")
+            }
         }
+
+       
 
 
         const newInterviewer=await Interviewer.create({

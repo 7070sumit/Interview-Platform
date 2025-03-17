@@ -7,7 +7,8 @@ import { authenticateClient } from '../middlewares/verifyJWT.client.js';
 
 
 import { signInClient } from '../controllers/Client/auth.controller.js';
-import { addJob,addCandidate } from '../controllers/Client/features.js';
+import { addJob,addCandidate,getAllJobs } from '../controllers/Client/features.js';
+import { assignInterviewer } from '../controllers/Client/assignInterviewer.js';
 
 
 
@@ -30,7 +31,9 @@ router.route('/add-candidate').post(
             maxCount:1
         }
     ]),
-    addCandidate
+    addCandidate,
+    assignInterviewer
 );
+router.route('/getAllJobs').get(authenticateClient,getAllJobs)
 
 export default router
