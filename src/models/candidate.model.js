@@ -64,6 +64,15 @@ export const createCandidateModel = (sequelize) => {
         },
         onDelete: "CASCADE",
        },
+       interviewerId: {
+        type: DataTypes.UUID,
+        allowNull: true,
+        references: {
+          model: "Interviewers",
+          key: "interviewerId",
+        },
+        onDelete: "CASCADE",
+       },
     },
     {
       timestamps: true,

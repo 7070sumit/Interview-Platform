@@ -11,7 +11,10 @@ export const createInterviewModel = (sequelize) => {
         allowNull: false,
         primaryKey: true,
       },
-      meetingLink: {
+      interviewerMeetingLink: {
+        type: DataTypes.STRING(500),
+      },
+      candidateMeetingLink:{
         type: DataTypes.STRING(500),
       },
       interviewDate: {
@@ -35,7 +38,24 @@ export const createInterviewModel = (sequelize) => {
         type: DataTypes.TEXT,
         allowNull: true,
       },
-      
+      interviewerId: {
+        type: DataTypes.UUID,
+        allowNull: true,
+        references: {
+          model: "Interviewers",
+          key: "interviewerId",
+        },
+        onDelete: "CASCADE",
+       },
+       candidateId: {
+        type: DataTypes.UUID,
+        allowNull: true,
+        references: {
+          model: "Candidates",
+          key: "candidateId",
+        },
+        onDelete: "CASCADE",
+       },
     },
     {
       timestamps: true,

@@ -44,7 +44,7 @@ const addJob = asyncHandler(async (req, res) => {
 })
 
 
-const addCandidate = asyncHandler(async (req, res,next) => {
+const addCandidate = asyncHandler(async (req, res) => {
     try {
         if (!req.client) {
             throw new ApiError(401, "Unauthorized: Client information missing.")
