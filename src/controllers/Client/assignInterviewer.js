@@ -101,8 +101,8 @@ const getInterviewDetails = asyncHandler(async (req, res) => {
         }
 
         //Generate indivisual meeting link for joining interviewer and candidate with token params
-        const interviewerMeetingLink=""
-        const candidateMeetingLink=""
+        const interviewerMeetingLink="https://xyz.com"
+        const candidateMeetingLink="https://xyz.com"
 
         const scheduledInterview=await Interview.create({
             interviewerMeetingLink,

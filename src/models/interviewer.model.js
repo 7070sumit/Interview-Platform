@@ -101,6 +101,16 @@ export const createInterviewerModel = (sequelize) => {
     },
     {
       timestamps: true,
+      hooks: {
+        beforeCreate: async (interviewer) => {
+          interviewer.password = await bcrypt.hash(interviewer.password, 10);
+        },
+        beforeUpdate: async (interviewer) => {
+            if (interviewer.changed("password")) {
+              interviewer.password = await bcrypt.hash(interviewer.password, 10);
+            }
+        },
+    },
     }
   );
 
