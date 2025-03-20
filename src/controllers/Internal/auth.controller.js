@@ -43,6 +43,10 @@ const registerInternalUser=asyncHandler(async(req,res)=>{
 })
 
 const signInInternal=asyncHandler(async(req,res)=>{
+    console.log("Hello");
+    console.log(req.body);
+    
+    
     const {email,password}=req.body
 
     if(!email ||!password){

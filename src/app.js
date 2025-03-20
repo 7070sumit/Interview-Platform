@@ -23,6 +23,7 @@ app.use(cookieParser());
 import internalRouter from "./routes/internal.routes.js"
 import clientRouter from "./routes/client.routes.js"
 import emailRouter from "./routes/email.rotes.js"
+import interviewerRouter from "./routes/interviewer.routes.js"
 
 app.get("/", (req, res) => {
   res.send("<h1>Hello from InterviewPlatform</h1>");
@@ -30,5 +31,6 @@ app.get("/", (req, res) => {
 app.use("/api/v1/internal",internalRouter)
 app.use("/api/v1/client",clientRouter)
 app.use("/api/v1/email",emailRouter)
+app.use("/api/v1/interviewer",interviewerRouter)
 
 export { app };

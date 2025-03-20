@@ -12,7 +12,7 @@ export const createInterviewModel = (sequelize) => {
         primaryKey: true,
       },
       interviewerMeetingLink: {
-        type: DataTypes.STRING(500),
+        type: DataTypes.STRING(500), 
       },
       candidateMeetingLink:{
         type: DataTypes.STRING(500),
