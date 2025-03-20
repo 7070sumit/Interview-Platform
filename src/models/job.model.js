@@ -41,6 +41,10 @@ export const createJobModel = (sequelize) => {
           type: DataTypes.ARRAY(DataTypes.TEXT),
           defaultValue: [],
         },
+        focusArea: {
+          type: DataTypes.ARRAY(DataTypes.TEXT),
+          defaultValue: [],
+        },
         clientId: {
           type: DataTypes.UUID,
           allowNull: false,

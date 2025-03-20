@@ -1,4 +1,5 @@
 import { DataTypes } from "sequelize";
+import { nanoid } from 'nanoid';
 
 export const createInterviewModel = (sequelize) => {
   const Interview = sequelize.define(
@@ -11,11 +12,13 @@ export const createInterviewModel = (sequelize) => {
         allowNull: false,
         primaryKey: true,
       },
-      interviewerMeetingLink: {
-        type: DataTypes.STRING(500), 
-      },
-      candidateMeetingLink:{
-        type: DataTypes.STRING(500),
+      meetingLink:{
+        type: DataTypes.STRING(16),
+        unique: true,
+        allowNull: false,
+        defaultValue: () => {
+          return `RM-${nanoid(10)}`;
+        }
       },
       interviewDate: {
         type: DataTypes.DATEONLY, 

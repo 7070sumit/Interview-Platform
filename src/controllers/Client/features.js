@@ -8,13 +8,14 @@ import { assignInterviewer } from "./assignInterviewer.js"
 const addJob = asyncHandler(async (req, res) => {
     try {
 
-        const { jobTitle, jobRole, jobDescription, employmentType, hiringManagerEmail, totalPositions, essentials } = req.body
+        const { jobTitle, jobRole, jobDescription, employmentType, hiringManagerEmail, totalPositions, essentials,focusArea } = req.body
         const { clientId, clientEmail, CompanyName } = req.client;
 
-        if (!jobTitle || !jobRole || !jobDescription || !essentials || !hiringManagerEmail) {
+        if (!jobTitle || !jobRole || !jobDescription || !essentials || !hiringManagerEmail ||! focusArea) {
             throw new ApiError(400, "Please enter all the required fields")
         }
         const requiredEssentials = Array.isArray(essentials) ? essentials : essentials.split(",");
+        const requiredFocusArea=Array.isArray(focusArea) ? focusArea : focusArea.split(",");
         const createJob = await Job.create({
             jobTitle,
             jobRole,
@@ -24,6 +25,7 @@ const addJob = asyncHandler(async (req, res) => {
             totalPositions,
             essentials: requiredEssentials,
             clientId,
+            focusArea:requiredFocusArea,
         })
         const newJob = await Job.findOne({
             where: { jobId: createJob.jobId },
