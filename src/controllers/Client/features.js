@@ -243,4 +243,42 @@ const getAllCandidatesForClient = asyncHandler(async (req, res) => {
 })
 
 
-export { addJob, addCandidate, getAllJobs, getAllCandidatesForClient }
+
+
+const getAllJobsForClient = asyncHandler(async (req, res) => {
+    try {
+        if (!req.client) {
+            throw new ApiError(401, "Unauthorized: Client information missing.");
+        }
+
+        const clientId = req.client.clientId;
+
+        const jobs = await Job.findAll({ where: { clientId },
+            attributes:['jobId','jobRole']
+        });
+
+        if (!jobs || jobs.length === 0) {
+            throw new ApiError(401, "No Jobs found");
+        }
+
+        // Fetch candidate count for each job
+        const jobsWithCandidateCount = await Promise.all(
+            jobs.map(async (job) => {
+                const candidateCount = await Candidate.count({ where: { jobId: job.jobId } });
+                return { ...job.toJSON(), candidateCount };
+            })
+        );
+
+        res.status(200).json(new ApiResponse(200, { jobs: jobsWithCandidateCount }, "Jobs and candidate counts retrieved successfully."));
+    } catch (error) {
+        console.error("Error retrieving all jobs.", error);
+        if (error instanceof ApiError) {
+            return res.status(error.statusCode).json({ errorMessage: error.message });
+        }
+        return res.status(500).json({ errorMessage: "Internal Server Error" });
+    }
+});
+
+
+
+export { addJob, addCandidate, getAllJobs, getAllCandidatesForClient,getAllJobsForClient }

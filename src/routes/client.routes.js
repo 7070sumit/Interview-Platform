@@ -7,7 +7,7 @@ import { authenticateCompany } from '../middlewares/auth.company.middleware.js';
 
 
 import { signInClient } from '../controllers/Client/auth.controller.js';
-import { addJob,addCandidate,getAllJobs,getAllCandidatesForClient } from '../controllers/Client/features.js';
+import { addJob,addCandidate,getAllJobs,getAllCandidatesForClient,getAllJobsForClient } from '../controllers/Client/features.js';
 import { assignInterviewer } from '../controllers/Client/assignInterviewer.js';
 
 
@@ -36,5 +36,6 @@ router.route('/add-candidate').post(
 );
 router.route('/getAllJobs').get(authenticateCompany,getAllJobs)
 router.route('/getAllCandidatesForClient').get(authenticateCompany,getAllCandidatesForClient)
+router.route('/getAllJobsForClient').get(authenticateCompany,getAllJobsForClient)
 
 export default router
