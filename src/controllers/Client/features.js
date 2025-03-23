@@ -1,21 +1,22 @@
-import { Job, Candidate, Client } from "../../db/index.js"
+import { Job, Candidate, Client, Interview } from "../../db/index.js"
 import { asyncHandler } from '../../utils/asyncHandler.js'
 import { ApiError } from '../../utils/ApiError.js'
 import { ApiResponse } from '../../utils/ApiResponse.js'
 import { uploadOnCloudinary } from "../../utils/cloudinary.js"
 import { assignInterviewer } from "./assignInterviewer.js"
+import { Sequelize } from 'sequelize';
 
 const addJob = asyncHandler(async (req, res) => {
     try {
 
-        const { jobTitle, jobRole, jobDescription, employmentType, hiringManagerEmail, totalPositions, essentials,focusArea } = req.body
+        const { jobTitle, jobRole, jobDescription, employmentType, hiringManagerEmail, totalPositions, essentials, focusArea } = req.body
         const { clientId, clientEmail, CompanyName } = req.client;
 
-        if (!jobTitle || !jobRole || !jobDescription || !essentials || !hiringManagerEmail ||! focusArea) {
+        if (!jobTitle || !jobRole || !jobDescription || !essentials || !hiringManagerEmail || !focusArea) {
             throw new ApiError(400, "Please enter all the required fields")
         }
         const requiredEssentials = Array.isArray(essentials) ? essentials : essentials.split(",");
-        const requiredFocusArea=Array.isArray(focusArea) ? focusArea : focusArea.split(",");
+        const requiredFocusArea = Array.isArray(focusArea) ? focusArea : focusArea.split(",");
         const createJob = await Job.create({
             jobTitle,
             jobRole,
@@ -25,7 +26,7 @@ const addJob = asyncHandler(async (req, res) => {
             totalPositions,
             essentials: requiredEssentials,
             clientId,
-            focusArea:requiredFocusArea,
+            focusArea: requiredFocusArea,
         })
         const newJob = await Job.findOne({
             where: { jobId: createJob.jobId },
@@ -52,11 +53,11 @@ const addCandidate = asyncHandler(async (req, res) => {
             throw new ApiError(401, "Unauthorized: Client information missing.")
         }
 
-        const { firstName, lastName, email, phoneNumber,jobId } = req.body
+        const { firstName, lastName, email, phoneNumber, jobId } = req.body
         const { clientId, clientEmail, CompanyName } = req.client
 
-        
-         
+
+
 
 
         if (!firstName || !email || !phoneNumber) {
@@ -96,12 +97,12 @@ const addCandidate = asyncHandler(async (req, res) => {
             attributes: { exclude: [, "skills", "currentJobTitle", "yearsOfExperience", "clientId", "updatedAt", "createdAt",] }
         })
 
-        
+
         assignInterviewer(newCandidate)
         return res.status(201).json(
             new ApiResponse(200, newCandidate, "New Candidate Added Successfully")
         )
-      
+
     } catch (error) {
         console.error("Error Adding a Candidate Job.", error);
         if (error instanceof ApiError) {
@@ -134,14 +135,104 @@ const getAllJobs = asyncHandler(async (req, res) => {
 })
 
 
-const getAllCandidatesForClient=asyncHandler(async(req,res)=>{
+const getAllCandidatesForClient = asyncHandler(async (req, res) => {
+
     try {
         if (!req.client) {
-            throw new ApiError(401, "Unauthorized: Client information missing.")
+            throw new ApiError(401, "Unauthorized: Client information missing.");
         }
         
-        console.log("------",req.client);
+        const clientId = req.client.clientId;
         
+        // Fetch Candidates
+        const candidates = await Candidate.findAll({
+            where: { clientId },
+            attributes: ['candidateId', 'firstName', 'lastName', 'email', 'jobId', 'createdAt']
+        });
+        
+        // Fetch Jobs
+        const jobIds = candidates.map(candidate => candidate.jobId).filter(Boolean);
+        const jobs = jobIds.length > 0 
+            ? await Job.findAll({
+                where: { jobId: jobIds },
+                attributes: ['jobId', 'jobRole']
+            }) 
+            : [];
+        const jobMap = new Map(jobs.map(job => [job.jobId, job.jobRole]));
+        
+        // Fetch Interviews
+        const candidateIds = candidates.map(candidate => candidate.candidateId);
+        const interviews = candidateIds.length > 0
+            ? await Interview.findAll({
+                where: { candidateId: candidateIds },
+                attributes: ['candidateId', 'interviewStatus', 'score']
+            })
+            : [];
+        
+        const interviewMap = new Map(interviews.map(interview => [
+            interview.candidateId, 
+            { 
+                interviewStatus: interview.interviewStatus || 'Not Scheduled',
+                score: interview.score || 'NA'
+            }
+        ]));
+        
+        // Date Formatting Function
+        const formatDate = (date) => {
+            if (!date) return 'N/A';
+            const options = { weekday: 'short', day: 'numeric', month: 'short' }; 
+            return new Date(date).toLocaleDateString('en-GB', options).toUpperCase();
+        };
+        
+        // Tracking Counts
+        let totalCandidates = candidates.length;
+        let toBeScheduled = 0;
+        let scheduled = 0;
+        let recommended = 0;
+        let rejected = 0;
+        
+        // Finalizing Candidate Data
+        candidates.forEach(candidate => {
+            candidate.dataValues.jobRole = jobMap.get(candidate.jobId) || 'N/A';
+        
+            const interviewDetails = interviewMap.get(candidate.candidateId) || {
+                interviewStatus: 'Not Scheduled',
+                score: 'NA'
+            };
+            
+            candidate.dataValues.interviewStatus = interviewDetails.interviewStatus;
+            candidate.dataValues.score = interviewDetails.score;
+            candidate.dataValues.createdAt = formatDate(candidate.createdAt);
+        
+            // Count logic (case-insensitive)
+            const status = interviewDetails.interviewStatus.toLowerCase();
+            switch (status) {
+                case 'not scheduled':
+                    toBeScheduled++;
+                    break;
+                case 'scheduled':
+                    scheduled++;
+                    break;
+                case 'recommended':
+                    recommended++;
+                    break;
+                case 'rejected':
+                    rejected++;
+                    break;
+            }
+        });
+        
+        // Create Statistics Object
+        const statistics = {
+            totalCandidates,
+            toBeScheduled,
+            scheduled,
+            recommended,
+            rejected
+        };
+        
+        res.status(200).json(new ApiResponse(200, { candidates,statistics }, "Candidates retrieved successfully."))
+
     } catch (error) {
         console.error("Error retrieving all jobs.", error);
         if (error instanceof ApiError) {
@@ -152,4 +243,4 @@ const getAllCandidatesForClient=asyncHandler(async(req,res)=>{
 })
 
 
-export { addJob, addCandidate, getAllJobs,getAllCandidatesForClient }
+export { addJob, addCandidate, getAllJobs, getAllCandidatesForClient }
