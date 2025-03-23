@@ -3,11 +3,11 @@ import express from "express";
 import multer from "multer";
 import { upload } from '../middlewares/multer.middlewares.js';
 
-import { authenticateClient } from '../middlewares/verifyJWT.client.js';
+import { authenticateCompany } from '../middlewares/auth.company.middleware.js';
 
 
 import { signInClient } from '../controllers/Client/auth.controller.js';
-import { addJob,addCandidate,getAllJobs } from '../controllers/Client/features.js';
+import { addJob,addCandidate,getAllJobs,getAllCandidatesForClient } from '../controllers/Client/features.js';
 import { assignInterviewer } from '../controllers/Client/assignInterviewer.js';
 
 
@@ -18,9 +18,9 @@ const router=express.Router()
 router.route('/signIn').post(signInClient)
 
 //features
-router.route('/add-job').post(authenticateClient,addJob)
+router.route('/add-job').post(authenticateCompany,addJob)
 router.route('/add-candidate').post(
-    authenticateClient,
+    authenticateCompany,
     upload.fields([
         {
             name:"resume",
@@ -34,6 +34,7 @@ router.route('/add-candidate').post(
     addCandidate,
     assignInterviewer
 );
-router.route('/getAllJobs').get(authenticateClient,getAllJobs)
+router.route('/getAllJobs').get(authenticateCompany,getAllJobs)
+router.route('/getAllCandidatesForClient').get(authenticateCompany,getAllCandidatesForClient)
 
 export default router

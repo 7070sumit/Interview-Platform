@@ -134,4 +134,22 @@ const getAllJobs = asyncHandler(async (req, res) => {
 })
 
 
-export { addJob, addCandidate, getAllJobs }
+const getAllCandidatesForClient=asyncHandler(async(req,res)=>{
+    try {
+        if (!req.client) {
+            throw new ApiError(401, "Unauthorized: Client information missing.")
+        }
+        
+        console.log("------",req.client);
+        
+    } catch (error) {
+        console.error("Error retrieving all jobs.", error);
+        if (error instanceof ApiError) {
+            return res.status(error.statusCode).json({ errorMessage: error.message });
+        }
+        return res.status(500).json({ errorMessage: "Internal Server Error" });
+    }
+})
+
+
+export { addJob, addCandidate, getAllJobs,getAllCandidatesForClient }
