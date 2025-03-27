@@ -8,7 +8,6 @@ import { Sequelize } from 'sequelize';
 
 const addJob = asyncHandler(async (req, res) => {
     try {
-
         const { jobTitle, jobRole, jobDescription, employmentType, hiringManagerEmail, totalPositions, essentials, focusArea } = req.body
         const { clientId, clientEmail, CompanyName } = req.client;
 

@@ -42,9 +42,6 @@ export const createInterviewerModel = (sequelize) => {
       linkedInUrl: {
         type: DataTypes.STRING(500),
         allowNull: true,
-        validate: {
-          isUrl: true,
-        },
       },
       profilePhoto:{
         type:DataTypes.STRING
