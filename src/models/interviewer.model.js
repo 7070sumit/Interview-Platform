@@ -95,6 +95,18 @@ export const createInterviewerModel = (sequelize) => {
         type: DataTypes.TEXT,
         allowNull: true,
       },
+      bankAccountHolderName:{
+        type:DataTypes.STRING,
+        allowNull:true
+      },
+      bankAccountNumber:{
+        type:DataTypes.STRING,
+        allowNull:true
+      },
+      bankIfscCode:{
+        type:DataTypes.STRING,
+        allowNull:true
+      },
     },
     {
       timestamps: true,
