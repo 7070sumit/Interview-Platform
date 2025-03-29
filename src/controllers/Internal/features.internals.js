@@ -1,8 +1,8 @@
-import { Client, Job, Candidate,Interviewer } from "../../db/index.js";
+import { Client, Job, Candidate, Interviewer, Interview, Internal } from "../../db/index.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
-import { Sequelize } from "sequelize";
+import { Sequelize, Op } from "sequelize";
 
 const getAllClients = asyncHandler(async (req, res) => {
     try {
@@ -36,4 +36,142 @@ const getAllInterviewers=asyncHandler(async(req,res)=>{
     }
 })
 
-export { getAllClients,getAllInterviewers };
+// Add utility function for calculating time ago
+const getTimeAgo = (date) => {
+    const seconds = Math.floor((new Date() - new Date(date)) / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+
+    if (hours > 0) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+    if (minutes > 0) return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+    return `${seconds} second${seconds !== 1 ? 's' : ''} ago`;
+};
+
+const getRecentInterviews = asyncHandler(async (req, res) => {
+    try {
+        const twoHoursAgo = new Date(Date.now() - (2 * 60 * 60 * 1000));
+
+        // 1. First get recent interviews
+        const recentInterviews = await Interview.findAll({
+            where: {
+                createdAt: {
+                    [Op.gte]: twoHoursAgo
+                }
+            },
+            attributes: ['interviewId', 'interviewStatus', 'createdAt', 'meetingLink', 'interviewerId', 'candidateId'],
+            order: [['createdAt', 'DESC']]
+        });
+
+        // 2. Get interviewers for these interviews
+        const interviewerIds = recentInterviews.map(interview => interview.interviewerId);
+        const interviewers = await Interviewer.findAll({
+            where: {
+                interviewerId: interviewerIds
+            },
+            attributes: ['interviewerId', 'firstName', 'lastName']
+        });
+
+        // 3. Get candidates for these interviews
+        const candidateIds = recentInterviews.map(interview => interview.candidateId);
+        const candidates = await Candidate.findAll({
+            where: {
+                candidateId: candidateIds
+            },
+            attributes: ['candidateId', 'firstName', 'lastName', 'jobId']
+        });
+
+        // 4. Get jobs for these candidates
+        const jobIds = candidates.map(candidate => candidate.jobId);
+        const jobs = await Job.findAll({
+            where: {
+                jobId: jobIds
+            },
+            attributes: ['jobId', 'jobRole']
+        });
+
+        // 5. Create a map for quick lookups
+        const interviewerMap = new Map(interviewers.map(i => [i.interviewerId, i]));
+        const candidateMap = new Map(candidates.map(c => [c.candidateId, c]));
+        const jobMap = new Map(jobs.map(j => [j.jobId, j]));
+
+        // 6. Format the final response
+        const formattedInterviews = recentInterviews.map(interview => {
+            const interviewer = interviewerMap.get(interview.interviewerId);
+            const candidate = candidateMap.get(interview.candidateId);
+            const job = candidate ? jobMap.get(candidate.jobId) : null;
+
+            return {
+                interviewId: interview.interviewId,
+                interviewerName: interviewer ? 
+                    `${interviewer.firstName} ${interviewer.lastName}` : 
+                    'Unknown Interviewer',
+                candidateName: candidate ? 
+                    `${candidate.firstName} ${candidate.lastName}` : 
+                    'Unknown Candidate',
+                jobRole: job ? job.jobRole : 'Unknown Role',
+                interviewStatus: interview.interviewStatus,
+                createdAt: interview.createdAt,
+                timeAgo: getTimeAgo(interview.createdAt),
+                meetingLink: interview.meetingLink
+            };
+        });
+
+        return res.status(200).json(
+            new ApiResponse(
+                200, 
+                { interviews: formattedInterviews }, 
+                "Recent interviews fetched successfully"
+            )
+        );
+
+    } catch (error) {
+        console.error("Error fetching recent interviews:", error);
+        throw new ApiError(500, "Failed to fetch recent interviews");
+    }
+});
+
+const getAllInternalUsers = asyncHandler(async (req, res) => {
+    try {
+        const internalUsers = await Internal.findAll({
+            attributes: [
+                'firstName',
+                'lastName',
+                'email',
+                [
+                    Sequelize.fn(
+                        'to_char',
+                        Sequelize.col('createdAt'),
+                        'DD-MM-YYYY HH24:MI:SS'
+                    ),
+                    'addedOn'
+                ]
+            ],
+            order: [['createdAt', 'DESC']]
+        });
+
+        const formattedUsers = internalUsers.map(user => ({
+            name: `${user.firstName} ${user.lastName}`,
+            email: user.email,
+            addedOn: user.dataValues.addedOn
+        }));
+
+        return res.status(200).json(
+            new ApiResponse(
+                200,
+                { users: formattedUsers },
+                "Internal users fetched successfully"
+            )
+        );
+
+    } catch (error) {
+        console.error("Error fetching internal users:", error);
+        throw new ApiError(500, "Failed to fetch internal users");
+    }
+});
+
+export { 
+    getAllClients, 
+    getAllInterviewers, 
+    getRecentInterviews,
+    getAllInternalUsers 
+};

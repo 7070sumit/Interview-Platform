@@ -16,6 +16,14 @@ export const createInternalModel = (sequelize) => {
             unique: true,
             primaryKey: true,
         },
+        firstName:{
+            type: DataTypes.STRING,
+            // allowNull: false,
+        },
+        lastName:{
+            type: DataTypes.STRING,
+            // allowNull: false,
+        },
         email: {
             type: DataTypes.STRING,
             allowNull: false,

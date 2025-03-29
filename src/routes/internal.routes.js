@@ -9,7 +9,7 @@ import { addClient } from '../controllers/Internal/addClient.controller.js';
 import { addInterviewer } from '../controllers/Internal/addInterviewer.controller.js';
 import { signInInternal } from '../controllers/Internal/auth.controller.js';
 import { registerInternalUser } from "../controllers/Internal/auth.controller.js"
-import { getAllClients,getAllInterviewers } from '../controllers/Internal/features.internals.js';
+import { getAllClients,getAllInterviewers,getRecentInterviews,getAllInternalUsers } from '../controllers/Internal/features.internals.js';
 
 
 const router = express.Router()
@@ -36,6 +36,9 @@ router.route('/add-interviewer').post(upload.fields([
 ]),
     addInterviewer
 )
+
+router.route('/get-recents-interviews').get(authenticateInternal, getRecentInterviews)
+router.route('/get-internal-users').get(authenticateInternal, getAllInternalUsers)
 
 
 export default router

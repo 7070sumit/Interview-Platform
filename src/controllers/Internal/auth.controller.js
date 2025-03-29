@@ -7,8 +7,9 @@ import { ApiResponse } from '../../utils/ApiResponse.js'
 
 const registerInternalUser=asyncHandler(async(req,res)=>{
     try {
-        const{email,password,contactNumber,confirmPassword}=req.body
-        if(!email||!password||!contactNumber||!confirmPassword){
+        const{firstName,lastName,email,password,contactNumber,confirmPassword}=req.body
+        
+        if(!firstName||!lastName||!email||!password||!contactNumber||!confirmPassword){
             throw new ApiError(400,"PLease enter all the required fields.")
         }
         if(password!==confirmPassword){
@@ -19,6 +20,8 @@ const registerInternalUser=asyncHandler(async(req,res)=>{
             throw new ApiError(400,"A user with the following email is already registered.")
         }
         await Internal.create({
+            firstName,
+            lastName,
             email,
             contactNumber,
             password,
