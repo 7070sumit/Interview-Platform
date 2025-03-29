@@ -7,7 +7,10 @@ import { Interview,Interviewer,Candidate,Job } from "../../db/index.js";
 
 const getAppointment=asyncHandler(async(req,res)=>{
     try {
+        
+        
         const {interviewerId,email,firstName}=req.interviewer
+        console.log(interviewerId,email,firstName);
 
         const appointment=await Interview.findOne({where:{interviewerId,interviewStatus:'scheduled'}})
 

@@ -43,7 +43,7 @@ const assignInterviewer = asyncHandler(async (c) => {
             },
             order: [['interviewExperience', 'DESC']]
         })
-
+        
         await Promise.all([
             candidate.update({ interviewerId: availableInterviewer.interviewerId }),
             availableInterviewer.update({ isAvailable: false })
