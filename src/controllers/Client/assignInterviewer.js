@@ -4,8 +4,8 @@ import { Job, Candidate, Client, Interviewer, Interview } from "../../db/index.j
 import { asyncHandler } from '../../utils/asyncHandler.js'
 import { Op } from "sequelize";
 import jwt from "jsonwebtoken"
-import { ApiError } from '../../utils/ApiError.js'
-import { ApiResponse } from '../../utils/ApiResponse.js'
+import { ApiError } from '../../utils/apiError.js'
+import { ApiResponse } from '../../utils/apiResponse.js'
 import { uploadOnCloudinary } from "../../utils/cloudinary.js"
 import { sendEmail } from "../../utils/sendEmail.js"
 import { log } from 'console';

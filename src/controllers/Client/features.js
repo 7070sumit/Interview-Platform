@@ -1,7 +1,7 @@
 import { Job, Candidate, Client, Interview } from "../../db/index.js"
 import { asyncHandler } from '../../utils/asyncHandler.js'
-import { ApiError } from '../../utils/ApiError.js'
-import { ApiResponse } from '../../utils/ApiResponse.js'
+import { ApiError } from '../../utils/apiError.js'
+import { ApiResponse } from '../../utils/apiResponse.js'
 import { uploadOnCloudinary } from "../../utils/cloudinary.js"
 import { assignInterviewer } from "./assignInterviewer.js"
 import { Sequelize } from 'sequelize';

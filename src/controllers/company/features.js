@@ -1,8 +1,8 @@
 import { PendingInterviewsModel } from "../../db/index.js";
 import { InterviewModel } from "../../db/index.js";
 import { asyncHandler } from '../../utils/asyncHandeler.js'
-import { ApiError } from '../../utils/ApiError.js'
-import { ApiResponse } from '../../utils/ApiResponse.js'
+import { ApiError } from '../../utils/apiError.js'
+import { ApiResponse } from '../../utils/apiResponse.js'
 import {uploadOnCloudinary} from '../../utils/cloudinary.js'
 
 
