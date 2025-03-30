@@ -4,6 +4,8 @@ import { ApiResponse } from "../utils/apiResponse.js"
 
 const authenticateInternal=(req,res,next)=>{
     try {
+        console.log(req.cookies);
+        
         const token=req.cookies?.accessToken
         if(!token){
             throw new ApiError(401,"Missing access token. Please Login")
