@@ -4,7 +4,7 @@ import { ApiResponse } from "../utils/apiResponse.js"
 
 const authenticateInternal=(req,res,next)=>{
     try {
-        console.log(req);
+        console.log(req.cookies);
         
         const token=req.cookies?.accessToken
         if(!token){
