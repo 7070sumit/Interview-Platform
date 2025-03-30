@@ -69,14 +69,13 @@ const addCandidate = asyncHandler(async (req, res) => {
         }
         const resumeLocalPath = req.files?.resume?.[0]?.path
         const photoLocalPath = req.files?.photo?.[0]?.path
-        if (!resumeLocalPath || !photoLocalPath) {
+        if (!resumeLocalPath) {
             throw new ApiError(400, "Resume and Photo are required.")
         }
 
         const resume = await uploadOnCloudinary(resumeLocalPath)
-        const photo = await uploadOnCloudinary(photoLocalPath)
 
-        if (!resume || !photo) {
+        if (!resume) {
             throw new ApiError(400, "Error occurred while uploading the files.");
         }
 
@@ -87,7 +86,6 @@ const addCandidate = asyncHandler(async (req, res) => {
             email,
             phoneNumber,
             resumeLink: resume?.url || "",
-            photoLink: resume?.url || "",
             clientId,
             jobId,
         })

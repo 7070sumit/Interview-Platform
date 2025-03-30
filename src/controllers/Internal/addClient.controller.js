@@ -1,8 +1,12 @@
+import fs from 'fs';
+import path from 'path';
 import {Client} from "../../db/index.js"
 import { asyncHandler } from '../../utils/asyncHandler.js'
 import { ApiError } from '../../utils/ApiError.js'
 import { ApiResponse } from '../../utils/ApiResponse.js'
 import { uploadOnCloudinary } from "../../utils/cloudinary.js"
+import { sendEmail } from "../../utils/sendEmail.js"
+
 
 
 
@@ -16,7 +20,7 @@ const addClient=asyncHandler(async(req,res,next)=>{
         if (password!==confirmPassword){
             throw new ApiError(400,"Password and confirm password must be same.")
         }
-
+        const pass=password
         const existingClient=await Client.findOne({where:{email}})
         if(existingClient){
             throw new ApiError(400,"A Client with the following email is already registered.")
@@ -47,6 +51,27 @@ const addClient=asyncHandler(async(req,res,next)=>{
             gstin,
             companyLogo:companyLogo?.url||""
         })
+        const emailTemplatePath = path.resolve('src/utils/clientSignup.html');
+        fs.readFile(emailTemplatePath, 'utf8', (err, htmlContent) => {
+               if (err) {
+                   console.error("Error reading email template:", err);
+                   return res.status(500).json({ error: "Failed to read email template" });
+               }
+       
+               
+               const customizedHtml = htmlContent
+                   .replace('${clientName}', newClient.companyName)
+                   .replace('${email}', newClient.email)
+                   .replace('${password}', pass)
+               sendEmail(email, "Welcome to Recrumeta Platform!", customizedHtml)
+                   .then(() => res.json({ message: "Email sent successfully" }))
+                   .catch(error => {
+                       console.error("Error sending email:", error);
+                       res.status(500).json({ error: "Failed to send email" });
+                   });
+           });
+
+
 
         return res.status(201).json(
             new ApiResponse(200,newClient,"Client registered successfully")

@@ -1,9 +1,11 @@
+import fs from 'fs';
+import path from 'path';
 import {Interviewer} from "../../db/index.js"
 import { asyncHandler } from '../../utils/asyncHandler.js'
 import { ApiError } from '../../utils/ApiError.js'
 import { ApiResponse } from '../../utils/ApiResponse.js'
 import { uploadOnCloudinary } from "../../utils/cloudinary.js"
-
+import { sendEmail } from "../../utils/sendEmail.js"
 
 const addInterviewer=asyncHandler(async(req,res)=>{
     try {
@@ -18,6 +20,7 @@ const addInterviewer=asyncHandler(async(req,res)=>{
         if (password!==confirmPassword){
             throw new ApiError(400, "Password and confirm must be same.")
         }
+        const pass=password
         const skills=technicalSkills.split(",")
 
         const existingInterviewer=await Interviewer.findOne({where:{email}})
@@ -54,6 +57,18 @@ const addInterviewer=asyncHandler(async(req,res)=>{
             currentDesignation,
             strength,
         })
+
+        const emailTemplatePath = path.resolve('src/utils/interviewerSignup.html');
+        const htmlContent = await fs.promises.readFile(emailTemplatePath, 'utf8');
+
+        const customizedHtml = htmlContent
+            .replace('${interviewerName}', newInterviewer.firstName)
+            .replace('${email}', newInterviewer.email)
+            .replace('${password}', pass);
+
+            await sendEmail(email, "Welcome to Recrumeta Platform!", customizedHtml);
+
+
         return res.status(201).json(
             new ApiResponse(200,newInterviewer,"Interviewer registered successfully.")
         )
