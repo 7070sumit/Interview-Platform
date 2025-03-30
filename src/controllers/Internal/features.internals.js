@@ -1,7 +1,7 @@
 import { Client, Job, Candidate, Interviewer, Interview, Internal } from "../../db/index.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
-import { ApiError } from "../../utils/ApiError.js";
-import { ApiResponse } from "../../utils/ApiResponse.js";
+import { ApiError } from "../../utils/apiError.js";
+import { ApiResponse } from "../../utils/apiResponse.js";
 import { Sequelize, Op } from "sequelize";
 import jwt from 'jsonwebtoken';
 
