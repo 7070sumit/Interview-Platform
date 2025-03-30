@@ -7,7 +7,6 @@ dotenv.config();
 
 const app = express();
 
-
 app.use(
   cors({
     origin: process.env.CORS_ORIGIN,
@@ -28,6 +27,9 @@ import interviewerRouter from "./routes/interviewer.routes.js"
 app.get("/", (req, res) => {
   res.send("<h1>Hello from InterviewPlatform</h1>");
 });
+
+
+
 app.use("/api/v1/internal",internalRouter)
 app.use("/api/v1/client",clientRouter)
 app.use("/api/v1/email",emailRouter)

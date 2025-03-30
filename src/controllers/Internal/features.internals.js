@@ -3,6 +3,7 @@ import { asyncHandler } from "../../utils/asyncHandler.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
 import { Sequelize, Op } from "sequelize";
+import jwt from 'jsonwebtoken';
 
 const getAllClients = asyncHandler(async (req, res) => {
     try {
@@ -168,9 +169,106 @@ const getAllInternalUsers = asyncHandler(async (req, res) => {
     }
 });
 
+const getRecentInterviewerCandidateMappings = asyncHandler(async (req, res) => {
+    try {
+        const twoHoursAgo = new Date(Date.now() - (2 * 60 * 60 * 1000));
+
+        // Get all recent candidates
+        const allRecentCandidates = await Candidate.findAll({
+            where: {
+                createdAt: {
+                    [Op.gte]: twoHoursAgo
+                }
+            },
+            attributes: ['candidateId', 'firstName', 'lastName', 'email', 'jobId', 'interviewerId', 'createdAt'],
+            order: [['createdAt', 'DESC']]
+        });
+
+        // Get all interviews for these candidates
+        const existingInterviews = await Interview.findAll({
+            where: {
+                candidateId: {
+                    [Op.in]: allRecentCandidates.map(c => c.candidateId)
+                }
+            },
+            attributes: ['candidateId']
+        });
+
+        // Filter out candidates who already have interviews scheduled
+        const existingInterviewCandidateIds = new Set(existingInterviews.map(i => i.candidateId));
+        const recentCandidates = allRecentCandidates.filter(
+            candidate => !existingInterviewCandidateIds.has(candidate.candidateId)
+        );
+
+        // Get related data for filtered candidates
+        const jobIds = [...new Set(recentCandidates.map(c => c.jobId))];
+        const interviewerIds = [...new Set(recentCandidates.map(c => c.interviewerId).filter(Boolean))];
+
+        const [jobs, interviewers] = await Promise.all([
+            Job.findAll({
+                where: { jobId: jobIds },
+                attributes: ['jobId', 'jobRole', 'clientId']
+            }),
+            Interviewer.findAll({
+                where: { interviewerId: interviewerIds },
+                attributes: ['interviewerId', 'firstName', 'lastName']
+            })
+        ]);
+
+        const jobMap = new Map(jobs.map(job => [job.jobId, job]));
+        const interviewerMap = new Map(interviewers.map(int => [int.interviewerId, int]));
+
+        // Format response with fetchInterviewDetails links
+        const formattedMappings = recentCandidates.map(candidate => {
+            const interviewCandidateAssigned = {
+                interviewerId: candidate.interviewerId,
+                candidateId: candidate.candidateId
+            };
+
+            const interviewToken = candidate.interviewerId ? 
+                jwt.sign(interviewCandidateAssigned, process.env.URL_TOKEN_SECRET) : 
+                null;
+
+            const fetchInterviewDetails = interviewToken ? 
+                `${process.env.CORS_ORIGIN}/fetch-interview-details?token=${interviewToken}` : 
+                null;
+
+            return {
+                candidateId: candidate.candidateId,
+                candidateName: `${candidate.firstName} ${candidate.lastName}`,
+                candidateEmail: candidate.email,
+                jobRole: jobMap.get(candidate.jobId)?.jobRole || 'Unassigned',
+                interviewer: candidate.interviewerId 
+                    ? `${interviewerMap.get(candidate.interviewerId)?.firstName || ''} ${interviewerMap.get(candidate.interviewerId)?.lastName || ''}`
+                    : 'Not Assigned',
+                timeAgo: getTimeAgo(candidate.createdAt),
+                status: candidate.interviewerId ? 'Interviewer Assigned' : 'Pending Assignment',
+                fetchInterviewDetails,
+                createdAt: candidate.createdAt
+            };
+        });
+
+        return res.status(200).json(
+            new ApiResponse(
+                200,
+                { 
+                    totalMappings: formattedMappings.length,
+                    mappings: formattedMappings
+                },
+                "Recent interviewer-candidate mappings fetched successfully"
+            )
+        );
+
+    } catch (error) {
+        console.error("Error fetching recent mappings:", error);
+        throw new ApiError(500, "Failed to fetch recent interviewer-candidate mappings");
+    }
+});
+
 export { 
     getAllClients, 
     getAllInterviewers, 
     getRecentInterviews,
-    getAllInternalUsers 
+    getAllInternalUsers,
+    getRecentInterviewerCandidateMappings 
 };

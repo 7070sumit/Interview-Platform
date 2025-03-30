@@ -56,9 +56,6 @@ const addCandidate = asyncHandler(async (req, res) => {
         const { clientId, clientEmail, CompanyName } = req.client
 
 
-
-
-
         if (!firstName || !email || !phoneNumber) {
             throw new ApiError(400, "Please enter all required fields.")
         }
@@ -275,6 +272,9 @@ const getAllJobsForClient = asyncHandler(async (req, res) => {
         return res.status(500).json({ errorMessage: "Internal Server Error" });
     }
 });
+
+
+
 
 
 
