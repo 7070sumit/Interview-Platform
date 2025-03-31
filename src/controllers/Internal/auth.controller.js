@@ -74,8 +74,8 @@ const signInInternal=asyncHandler(async(req,res)=>{
         attributes:{exclude:["password",refreshToken]}
     })
     const options={
-        httpOnly:false,
-        secure:false,
+        httpOnly:true,
+        secure:true,
         sameSite:"None",
         maxAge: 7 * 24 * 60 * 60 * 1000, 
     }
