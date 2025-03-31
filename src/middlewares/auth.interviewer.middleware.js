@@ -6,6 +6,8 @@ import { ApiResponse } from "../utils/apiResponse.js"
 const authenticateInterviewer=(req,res,next)=>{
     try {
         const token=req.cookies?.accessToken
+        console.log(req.cookies);
+        
         if(!token){
             throw new ApiError(401,"Missing access token. Please login.")
         }
