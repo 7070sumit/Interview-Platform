@@ -36,6 +36,9 @@ export const createInternalModel = (sequelize) => {
             type: DataTypes.STRING,
             allowNull: false,
         },
+        profilePhoto:{
+            type: DataTypes.STRING,
+        },
         password: {
             type: DataTypes.STRING,
             allowNull: false,

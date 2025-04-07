@@ -137,6 +137,8 @@ const getAllInternalUsers = asyncHandler(async (req, res) => {
                 'firstName',
                 'lastName',
                 'email',
+                'contactNumber',
+                'profilePhoto',
                 [
                     Sequelize.fn(
                         'to_char',
@@ -152,8 +154,11 @@ const getAllInternalUsers = asyncHandler(async (req, res) => {
         const formattedUsers = internalUsers.map(user => ({
             name: `${user.firstName} ${user.lastName}`,
             email: user.email,
+            contactNumber: user.contactNumber,
+            profilePhoto: user.profilePhoto,
             addedOn: user.dataValues.addedOn
         }));
+        
 
         return res.status(200).json(
             new ApiResponse(
