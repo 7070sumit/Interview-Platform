@@ -8,25 +8,43 @@ cloudinary.config({
 });
 
 
-const uploadOnCloudinary=async(localFilePath)=>{
+const uploadOnCloudinary = async (localFilePath) => {
     try {
-        if(!localFilePath){
-            return null
-        }
-        const response =await cloudinary.uploader.upload(localFilePath,{
-            resource_type:"auto"
-        })
-        
-        fs.unlinkSync(localFilePath)
-        return response
-       
-        
+      if (!localFilePath) return null;
+      
+      // Check if directory exists, create if not
+      const dir = 'public/temp';
+      if (!fs.existsSync(dir)){
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      
+      // Upload to cloudinary
+      const response = await cloudinary.uploader.upload(localFilePath, {
+        resource_type: "auto"
+      });
+      
+      // File has been uploaded successfully
+      console.log("File uploaded successfully", response.url);
+      
+      // Remove file from local storage
+      try {
+        fs.unlinkSync(localFilePath);
+      } catch (unlinkError) {
+        console.log("Error while removing temp file:", unlinkError);
+      }
+      
+      return response;
+      
     } catch (error) {
-        fs.unlinkSync(localFilePath)
-        return null
-
+      // Remove the locally saved temp file as upload operation failed
+      try {
+        fs.unlinkSync(localFilePath);
+      } catch (unlinkError) {
+        console.log("Error while removing temp file:", unlinkError);
+      }
+      return null;
     }
-}
+  };
 
 
 export {uploadOnCloudinary}

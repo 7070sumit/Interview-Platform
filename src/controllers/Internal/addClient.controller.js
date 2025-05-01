@@ -1,42 +1,54 @@
 import fs from 'fs';
 import path from 'path';
-import {Client} from "../../db/index.js"
+import { Client } from "../../db/index.js"
 import { asyncHandler } from '../../utils/asyncHandler.js'
 import { ApiError } from '../../utils/apiError.js'
-import { ApiResponse } from '../../utils/apiResponse.js'
 import { uploadOnCloudinary } from "../../utils/cloudinary.js"
 import { sendEmail } from "../../utils/sendEmail.js"
 
-
-
-
-const addClient=asyncHandler(async(req,res,next)=>{
+const addClient = asyncHandler(async (req, res) => {
+    let emailSent = false;
     try {
-        const {companyName,email,password, confirmPassword, pocName, pocContactNumber,pocEmail, industry,gstin, interviewAmount,address, companyWebsite}=req.body
-        
-        if(!companyName||!email||!pocName||!pocContactNumber||!interviewAmount||!address||!pocEmail ||!password||!confirmPassword||!gstin){
-            throw new ApiError(400,"Please enter all the required fields.")
-        }
-        if (password!==confirmPassword){
-            throw new ApiError(400,"Password and confirm password must be same.")
-        }
-        const pass=password
-        const existingClient=await Client.findOne({where:{email}})
-        if(existingClient){
-            throw new ApiError(400,"A Client with the following email is already registered.")
+        const { 
+            companyName, 
+            email, 
+            password, 
+            confirmPassword, 
+            pocName, 
+            pocContactNumber, 
+            pocEmail, 
+            industry, 
+            gstin, 
+            interviewAmount, 
+            address, 
+            companyWebsite 
+        } = req.body
+
+        // Validation checks
+        if (!companyName || !email || !pocName || !pocContactNumber || !interviewAmount || 
+            !address || !pocEmail || !password || !confirmPassword || !gstin) {
+            throw new ApiError(400, "Please enter all the required fields.")
         }
 
-        const companyLogoLocalPath=req.files?.companyLogo?.[0]?.path
-        
-
-        const companyLogo=await uploadOnCloudinary(companyLogoLocalPath)
-
-        if(!companyLogo){
-            throw new ApiError(400,"Error occurred while uploading company logo on cloudinary.")
+        if (password !== confirmPassword) {
+            throw new ApiError(400, "Password and confirm password must be same.")
         }
-        //Once Everything is verifing and completed send an email to the client that his account has been created with his password
 
-        const newClient=await Client.create({
+        // Check for existing client
+        const existingClient = await Client.findOne({ where: { email } })
+        if (existingClient) {
+            throw new ApiError(400, "A Client with the following email is already registered.")
+        }
+
+        // Handle logo upload
+        const companyLogoLocalPath = req.files?.companyLogo?.[0]?.path
+        const companyLogo = await uploadOnCloudinary(companyLogoLocalPath)
+        if (!companyLogo) {
+            throw new ApiError(400, "Error occurred while uploading company logo on cloudinary.")
+        }
+
+        // Create new client
+        const newClient = await Client.create({
             companyName,
             email,
             password,
@@ -47,49 +59,41 @@ const addClient=asyncHandler(async(req,res,next)=>{
             companyWebsite,
             address,
             pocEmail,
-            companyLogo,
             gstin,
-            companyLogo:companyLogo?.url||""
+            companyLogo: companyLogo?.url || ""
         })
-        const emailTemplatePath = path.resolve('src/utils/clientSignup.html');
-        fs.readFile(emailTemplatePath, 'utf8', (err, htmlContent) => {
-               if (err) {
-                   console.error("Error reading email template:", err);
-                   return res.status(500).json({ error: "Failed to read email template" });
-               }
-       
-               
-               const customizedHtml = htmlContent
-                   .replace('${clientName}', newClient.companyName)
-                   .replace('${email}', newClient.email)
-                   .replace('${password}', pass)
-               sendEmail(email, "Welcome to Recrumeta Platform!", customizedHtml)
-                   .then(() => res.json({ message: "Email sent successfully" }))
-                   .catch(error => {
-                       console.error("Error sending email:", error);
-                       res.status(500).json({ error: "Failed to send email" });
-                   });
-           });
 
+        // Send welcome email
+        try {
+            const emailTemplatePath = path.resolve('src/utils/clientSignup.html');
+            const htmlContent = await fs.promises.readFile(emailTemplatePath, 'utf8');
+            
+            const customizedHtml = htmlContent
+                .replace('${clientName}', newClient.companyName)
+                .replace('${email}', newClient.email)
+                .replace('${password}', password);
 
+            await sendEmail(email, "Welcome to Recrumeta Platform!", customizedHtml);
+            emailSent = true;
+        } catch (emailError) {
+            console.error("Error sending email:", emailError);
+            // Continue with process even if email fails
+        }
 
-        return res.status(201).json(
-            new ApiResponse(200,newClient,"Client registered successfully")
-        )
-
-
-
+        // Send final response
+        return res.status(200).json({
+            success: true,
+            message: 'Client added successfully' + (emailSent ? '' : ' (email notification failed)'),
+            data: newClient
+        });
 
     } catch (error) {
-        console.log(error);
-        
-        console.error("Error registering company:");
-        if (error instanceof ApiError) {
-            return res.status(error.statusCode).json({ errorMessage: error.message });
-        }
-        return res.status(500).json({ errorMessage: "Internal Server Error" }); 
+        // Error handling
+        return res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.message || 'Failed to add client'
+        });
     }
-})
+});
 
-
-export {addClient}
+export { addClient }
