@@ -1,0 +1,39 @@
+name: Node.js CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+    - run: npm ci
+    - run: npm run build --if-present
+    # We do not have tests, so we skip 'npm test'.
+    # Start the server and wait briefly to ensure it doesn't crash immediately.
+    # We use a timeout to kill the process after 10 seconds since 'npm start' is long-running.
+    - name: Verify application starts
+      run: timeout 10s npm start || code=$?; if [ $code -eq 124 ]; then exit 0; else exit $code; fi
+      env:
+         # Mock environment variables for build/start test
+         PORT: 8000
+         DATABASE_URI: "mock-db-uri"
+         DATABASE_USER: "mock-user"
+         DATABASE_PASSWORD: "mock-password"
+         DATABASE_NAME: "mock-db"
+         ACCESS_TOKEN_SECRET: "mock-secret"
+         REFRESH_TOKEN_SECRET: "mock-secret"
